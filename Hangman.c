@@ -70,7 +70,7 @@ char* init(int sz, char c) {
 char ask(){
     char c;
     printf("Enter a letter: ");
-    scanf("%c ", &c);
+    scanf(" %c ", &c);
     return c;
 }
 

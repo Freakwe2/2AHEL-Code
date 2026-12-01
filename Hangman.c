@@ -13,6 +13,13 @@ int mein_strlen(char *wort) {
     return sz;
 }
 
+int check(struct HangmanWord *hw) {
+    for (int i = 0; i < mein_strlen(hw->secret); i++)
+        if (hw->secret[i] != hw->guessed[i])
+            return 0;
+    return 1;
+}
+
 void dump(char *wort) {
     for (int i = 0; wort[i] != '\0'; i++) {
         printf("%c ", wort[i]);
@@ -38,17 +45,17 @@ char normalize(char c) {
 }
 
 
-
-
-int check(struct HangmanWord *hw, char c) {
+int reveal(struct HangmanWord *hw, char c) {
     if (mein_strlen(hw->secret) == 0 || mein_strlen(hw->secret) != mein_strlen(hw->guessed))
         return -1;
+    int hits = 0;
     for (int i = 0; hw->secret[i] != '\0'; i++) {
         if (hw->secret[i] == c) {
             hw->guessed[i] = c;
+            hits++;
         }
     }
-    return 0;
+    return hits;
 }
 
 char* init(int sz, char c) {
@@ -60,19 +67,28 @@ char* init(int sz, char c) {
     return wort;
 }
 
+char ask(){
+    char c;
+    printf("Enter a letter: ");
+    scanf("%c ", &c);
+    return c;
+}
+
 int main() {
     struct HangmanWord hw = {
         .secret = "REDBULL",
         .guessed = init(mein_strlen("REDBULL"), '?')
     };
 
-    dump(hw.guessed);
-    check(&hw, 'E');
-    dump(hw.guessed);
-    //check(wort1, wort2, 'X');
-    //dump(wort2);
+    const int trails = 10;
 
-    //free(wort2);
+    for (int i = 0; i < trails || !check(&hw);){
+        dump(hw.guessed);      
+        if (reveal(&hw, ask()) == 0) {
+            i++;
+        }
+    }
 
+    free(hw.guessed);
     return 0;
 }

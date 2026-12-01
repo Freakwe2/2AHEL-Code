@@ -1,61 +1,71 @@
 #include <stdio.h>
-#include <ctype.h>
+#include <stdlib.h>
 
-int main()
-{
-    const char secret[] = "REDBULL";
-    const int len = sizeof(secret) - 1;
+int strlen(char *wort) {
+    int sz = 0;
+    for (; wort[sz] != '\0'; sz++)
+        ;
+    return sz;
+}
 
-    char guessed[len];
-    char guess;
-
-    int hits;
-    int gefunden = 0;
-    int leben = 5;
-
-    printf("Das Wort hat %d Buchstaben\n", len);
-
-    for (int i = 0; i < len; i++) {
-        guessed[i] = '_';
+void dump(char *wort) {
+    for (int i = 0; wort[i] != '\0'; i++) {
+        printf("%c ", wort[i]);
     }
+    printf("\n");
+}
 
-    while (gefunden < len && leben > 0) {
+int is_upper(char c) {
+    return c >= 'A' && c <= 'Z';
+}
 
-        printf("\nWort: ");
-        for (int i = 0; i < len; i++) {
-            printf("%c ", guessed[i]);
+int is_lower(char c) {
+    return c >= 'a' && c <= 'z';
+}
+
+char normalize(char c) {
+    if (!is_upper(c) && !is_lower(c)) // !(is_upper(c) || is_lower(c)) -> De Morgan
+        return -1;
+    if (is_upper(c))
+        return c + ('a' - 'A');
+    else
+        return c;
+}
+
+
+
+
+int check(char *wort1, char *wort2, char c) {
+    if (strlen(wort1) == 0 || strlen(wort1) != strlen(wort2))
+        return -1;
+    for (int i = 0; wort1[i] != '\0'; i++) {
+        if (wort1[i] == c) {
+            wort2[i] = c;
         }
-        printf("\nLeben: %d", leben);
-        printf("\nRate einen Buchstaben: ");
-
-        if (scanf(" %c", &guess) != 1) {
-            printf("Ungueltige Eingabe!\n");
-            return 1;
-        }
-
-        guess = toupper(guess);
-        hits = 0;
-
-        for (int i = 0; i < len; i++) {
-            if (toupper(secret[i]) == guess &&
-                guessed[i] == '_') {
-
-                guessed[i] = secret[i];
-                hits++;
-                gefunden++;
-            }
-        }
-
-        if (hits == 0) {
-            printf("Kein Treffer!\n");
-            leben--;
-        } 
     }
-    if (gefunden == len){
-        printf("\nRichtig! Das Wort war %s\n", secret);
+    return 0;
+}
+
+char* init(int sz, char c) {
+    char *wort = malloc(sizeof(char)*sz + 1);
+    for (int i = 0; i < sz; i++) {
+        wort[i] = c;
     }
-    else {
-        printf("\nFalsch! Das Wort war %s\n", secret);
-    }
+    wort[sz] = '\0';
+    return wort;
+}
+
+int main() {
+    char *wort1 = "WORT";
+    char *wort2 = init(strlen(wort1), '?');
+
+    dump(wort2);
+    check(wort1, wort2, 'O');
+    dump(wort2);
+    check(wort1, wort2, 'X');
+    dump(wort2);
+
+    free(wort2);
+
     return 0;
 }
